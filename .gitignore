@@ -1,0 +1,24 @@
+# Node.js
+node_modules/
+dist/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Datasets
+data/raw/
+data/processed/
+
+# Logs
+*.log
+
+# VS Code
+.vscode/
