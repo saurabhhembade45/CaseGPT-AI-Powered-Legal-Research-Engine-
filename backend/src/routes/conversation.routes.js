@@ -1,0 +1,57 @@
+import express from "express";
+
+import {
+    create,
+    getAll,
+    getById,
+    rename,
+    remove
+} from "../controllers/conversation.controller.js";
+
+import { authenticate } from "../middlewares/auth.middleware.js";
+
+import validate from "../middlewares/validate.middleware.js";
+
+import {
+    createConversationSchema,
+    renameConversationSchema
+} from "../validators/conversation.validator.js";
+import {
+    create as createMessage,
+    getAll as getAllMessages
+} from "../controllers/message.controller.js";
+
+import {
+    createMessageSchema
+} from "../validators/message.validator.js";
+
+const router = express.Router();
+
+router.post(
+    "/",
+    authenticate,
+    validate(createConversationSchema),
+    create
+);
+router.get("/", authenticate, getAll);
+router.get("/:id", authenticate, getById);
+router.patch(
+    "/:id",
+    authenticate,
+    validate(renameConversationSchema),
+    rename
+);
+router.delete("/:id", authenticate, remove); 
+router.post(
+    "/:id/messages",
+    authenticate,
+    validate(createMessageSchema),
+    createMessage
+);
+
+router.get(
+    "/:id/messages",
+    authenticate,
+    getAllMessages
+);
+export default router;

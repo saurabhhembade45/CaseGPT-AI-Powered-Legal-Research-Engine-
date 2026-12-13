@@ -7,6 +7,7 @@ import dbRoutes from "./routes/db.routes.js";
 import notFound from "./middlewares/notFound.middleware.js";
 import errorHandler from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
+import conversationRoutes from "./routes/conversation.routes.js";
 
 const app = express();
 
@@ -23,14 +24,17 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+
 app.use("/api/ai", aiRoutes);
 app.use("/api/db", dbRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/conversations", conversationRoutes);
 
 // Handle invalid routes
 app.use(notFound);
 
 // Global error handling
 app.use(errorHandler);
+
 
 export default app;
