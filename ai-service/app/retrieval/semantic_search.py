@@ -7,8 +7,16 @@ from app.vectorstore.qdrant_store import (
     COLLECTION_NAME
 )
 
+from app.retrieval.metadata_filters import (
+    build_qdrant_filter
+)
 
-def search_documents(query, top_k=5):
+
+def search_documents(
+    query,
+    top_k=5,
+    filters=None
+):
 
     client = get_qdrant_client()
 
@@ -17,6 +25,7 @@ def search_documents(query, top_k=5):
     response = client.query_points(
         collection_name=COLLECTION_NAME,
         query=query_vector,
+        query_filter=build_qdrant_filter(filters),
         limit=top_k,
         with_payload=True,
         with_vectors=False
@@ -29,20 +38,10 @@ def search_documents(query, top_k=5):
         payload = point.payload or {}
 
         results.append({
+            **payload,
             "id": str(point.id),
-            "chunk_id": payload.get("chunk_id"),
             "score": float(point.score),
-            "text": payload.get("text"),
-            "title": payload.get("title"),
-            "page_number": payload.get(
-                "page_number"
-            ),
-            "category": payload.get("category"),
-            "source": payload.get("source"),
-            "source_url": payload.get("source_url"),
-            "document_id": payload.get(
-                "document_id"
-            )
+            "retrieval_method": "semantic"
         })
 
     return results
@@ -52,18 +51,9 @@ if __name__ == "__main__":
 
     query = input("Enter legal query: ")
 
-    results = search_documents(query)
+    for result in search_documents(query):
 
-    for index, result in enumerate(
-        results,
-        start=1
-    ):
-
-        print("\n" + "=" * 50)
-
-        print(f"Result: {index}")
-        print(f"Title: {result['title']}")
-        print(f"Score: {result['score']:.4f}")
-        print(f"Page: {result['page_number']}")
-
-        print(result["text"][:500])
+        print(result["title"])
+        print(result["score"])
+        print(result["text"][:300])
+        print("-" * 50)

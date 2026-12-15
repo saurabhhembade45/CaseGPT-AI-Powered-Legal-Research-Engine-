@@ -24,3 +24,24 @@ LLM_TEMPERATURE = float(
 RAG_TOP_K = int(
     os.getenv("RAG_TOP_K", "5")
 )
+
+SEMANTIC_TOP_K = int(
+    os.getenv("SEMANTIC_TOP_K", "20")
+)
+
+KEYWORD_TOP_K = int(
+    os.getenv("KEYWORD_TOP_K", "20")
+)
+
+RRF_K = int(
+    os.getenv("RRF_K", "60")
+)
+
+RERANKER_MODEL = os.getenv(
+    "RERANKER_MODEL",
+    "cross-encoder/ms-marco-MiniLM-L-6-v2"
+)
+
+RERANK_TOP_K = int(
+    os.getenv("RERANK_TOP_K", "5")
+)

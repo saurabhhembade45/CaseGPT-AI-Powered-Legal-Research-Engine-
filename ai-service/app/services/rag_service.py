@@ -5,8 +5,8 @@ from langchain_core.output_parsers import (
 
 from app.config.settings import RAG_TOP_K
 
-from app.retrieval.semantic_search import (
-    search_documents
+from app.retrieval.hybrid_search import (
+    hybrid_search
 )
 
 from app.services.llm_service import get_llm
@@ -29,7 +29,7 @@ def generate_legal_answer(question):
 
     # Step 1: Retrieve relevant documents
 
-    documents = search_documents(
+    documents = hybrid_search(
         query=question,
         top_k=RAG_TOP_K
     )
