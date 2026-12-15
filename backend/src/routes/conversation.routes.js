@@ -25,6 +25,12 @@ import {
     createMessageSchema
 } from "../validators/message.validator.js";
 
+import { ask } from "../controllers/chat.controller.js";
+
+import {
+    chatSchema
+} from "../validators/chat.validator.js";
+
 const router = express.Router();
 
 router.post(
@@ -54,4 +60,12 @@ router.get(
     authenticate,
     getAllMessages
 );
+router.post(
+    "/:id/chat",
+    authenticate,
+    validate(chatSchema),
+    ask
+);
+
 export default router;
+
