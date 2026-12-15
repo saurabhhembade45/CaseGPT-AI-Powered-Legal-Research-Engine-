@@ -3,15 +3,15 @@ import hashlib
 from langchain_text_splitters import (
     RecursiveCharacterTextSplitter
 )
-
+from app.embeddings.embedding_model import get_embedding_model
 
 CHUNK_SIZE = 400
 CHUNK_OVERLAP = 80
 
 
 text_splitter = (
-    RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-        encoding_name="cl100k_base",
+    RecursiveCharacterTextSplitter.from_huggingface_tokenizer(
+        get_embedding_model().tokenizer,
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
         separators=[
