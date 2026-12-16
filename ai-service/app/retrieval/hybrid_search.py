@@ -1,3 +1,4 @@
+
 from app.config.settings import (
     SEMANTIC_TOP_K,
     KEYWORD_TOP_K,
@@ -19,6 +20,10 @@ from app.retrieval.rank_fusion import (
 
 from app.reranking.cross_encoder import (
     rerank_documents
+)
+
+from app.vectorstore.qdrant_store import (
+    close_qdrant_client
 )
 
 
@@ -71,25 +76,30 @@ def hybrid_search(
 
 if __name__ == "__main__":
 
-    query = input("Enter legal query: ")
+    try:
 
-    results = hybrid_search(query)
+        query = input("Enter legal query: ")
 
-    for rank, result in enumerate(
-        results,
-        start=1
-    ):
+        results = hybrid_search(query)
 
-        print("\n" + "=" * 50)
+        for rank, result in enumerate(
+            results,
+            start=1
+        ):
 
-        print("Rank:", rank)
+            print("\n" + "=" * 50)
 
-        print("Title:", result["title"])
+            print("Rank:", rank)
 
-        print("Page:", result["page_number"])
+            print("Title:", result["title"])
 
-        print("RRF:", result["rrf_score"])
+            print("Page:", result["page_number"])
 
-        print("Rerank:", result["rerank_score"])
+            print("RRF:", result["rrf_score"])
 
-        print(result["text"][:500])
+            print("Rerank:", result["rerank_score"])
+
+            print(result["text"][:500])
+
+    finally:
+        close_qdrant_client()

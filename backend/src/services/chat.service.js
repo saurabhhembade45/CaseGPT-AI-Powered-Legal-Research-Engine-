@@ -1,3 +1,4 @@
+
 import prisma from "../config/db.js";
 
 import AppError from "../utils/AppError.js";
@@ -38,13 +39,61 @@ export const askLegalQuestion = async (
     }
 
 
-    // Step 2: Generate AI response
+    // Step 2: Fetch previous conversation messages
+
+    const previousMessages =
+        await prisma.message.findMany({
+
+            where: {
+
+                conversationId,
+
+                role: {
+                    in: ["USER", "ASSISTANT"]
+                }
+
+            },
+
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ],
+
+            take: 6,
+
+            select: {
+                role: true,
+                content: true
+            }
+
+        });
+
+
+    // Step 3: Prepare conversation history
+
+    const history = previousMessages
+        .reverse()
+        .map(message => ({
+
+            role: message.role,
+
+            content: Array.from(message.content)
+                .slice(0, 4000)
+                .join("")
+
+        }));
+
+
+    // Step 4: Generate AI response
 
     const aiResult =
-        await generateLegalAnswer(question);
+        await generateLegalAnswer(
+            question,
+            history
+        );
 
 
-    // Step 3: Store both messages atomically
+    // Step 5: Store both messages atomically
 
     try {
 

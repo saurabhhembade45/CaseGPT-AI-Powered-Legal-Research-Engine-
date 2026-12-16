@@ -1,4 +1,7 @@
+
 import logging
+
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 
@@ -22,6 +25,21 @@ router = APIRouter(
 )
 
 
+class HistoryMessage(BaseModel):
+
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
+
+    role: Literal["USER", "ASSISTANT"]
+
+    content: str = Field(
+        min_length=1,
+        max_length=4000
+    )
+
+
 class ChatRequest(BaseModel):
 
     model_config = ConfigDict(
@@ -34,6 +52,11 @@ class ChatRequest(BaseModel):
         max_length=1000
     )
 
+    history: list[HistoryMessage] = Field(
+        default_factory=list,
+        max_length=6
+    )
+
 
 @router.post("/ask")
 def ask_question(request: ChatRequest):
@@ -41,7 +64,11 @@ def ask_question(request: ChatRequest):
     try:
 
         result = generate_legal_answer(
-            request.question
+            question=request.question,
+            history=[
+                message.model_dump()
+                for message in request.history
+            ]
         )
 
         return {

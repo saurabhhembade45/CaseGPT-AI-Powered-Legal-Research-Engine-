@@ -1,6 +1,10 @@
+
 import axios from "axios";
+import AppError from "../utils/AppError.js";
+
 
 export const checkAIHealth = async () => {
+
     const response = await axios.get(
         `${process.env.AI_SERVICE_URL}/health`,
         {
@@ -10,8 +14,6 @@ export const checkAIHealth = async () => {
 
     return response.data;
 };
-
-import AppError from "../utils/AppError.js";
 
 
 export const getAIHealth = async () => {
@@ -27,17 +29,21 @@ export const getAIHealth = async () => {
 };
 
 
-export const generateLegalAnswer = async (question) => {
+export const generateLegalAnswer = async (
+    question,
+    history = []
+) => {
 
     try {
 
         const response = await axios.post(
             `${process.env.AI_SERVICE_URL}/chat/ask`,
             {
-                question
+                question,
+                history
             },
             {
-                timeout: 90000
+                timeout: 120000
             }
         );
 

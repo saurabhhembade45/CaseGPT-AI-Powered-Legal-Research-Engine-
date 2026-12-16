@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import json
 
@@ -9,7 +10,7 @@ from app.ingestion.chunker import create_chunks
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw" / "acts"
+RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 
 PROCESSED_DATA_DIR = (
     PROJECT_ROOT / "data" / "processed"
@@ -58,7 +59,8 @@ def process_document(file_path):
 
     # Step 6: Save processed document
     output_path = (
-        PROCESSED_DATA_DIR / f"{file_path.stem}.json"
+        PROCESSED_DATA_DIR
+        / f"{metadata['document_type']}_{file_path.stem}.json"
     )
 
     with output_path.open("w", encoding="utf-8") as file:
@@ -84,7 +86,11 @@ def run_pipeline():
         exist_ok=True
     )
 
-    pdf_files = sorted(RAW_DATA_DIR.glob("*.pdf"))
+    pdf_files = sorted(
+        list((RAW_DATA_DIR / "acts").glob("*.pdf"))
+        +
+        list((RAW_DATA_DIR / "judgments").glob("*.pdf"))
+    )
 
     if not pdf_files:
         print("No PDF files found")

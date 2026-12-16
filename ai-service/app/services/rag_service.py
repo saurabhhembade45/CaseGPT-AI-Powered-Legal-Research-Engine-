@@ -18,6 +18,10 @@ from app.services.citation_service import (
 
 from app.prompts.legal_prompt import legal_prompt
 
+from app.services.history_service import (
+    rewrite_question
+)
+
 
 INSUFFICIENT_INFORMATION = (
     "Insufficient information in the "
@@ -25,12 +29,25 @@ INSUFFICIENT_INFORMATION = (
 )
 
 
-def generate_legal_answer(question):
+def generate_legal_answer(question, history=None):
 
-    # Step 1: Retrieve relevant documents
+    # Step 1: Rewrite question using history
+
+    standalone_question = rewrite_question(
+        question,
+        history
+    )
+
+    print("\n===== ORIGINAL QUESTION =====")
+    print(question)
+
+    print("\n===== STANDALONE QUESTION =====")
+    print(standalone_question)
+
+    # Step 2: Retrieve relevant documents
 
     documents = hybrid_search(
-        query=question,
+        query=standalone_question,
         top_k=RAG_TOP_K
     )
 
@@ -46,7 +63,7 @@ def generate_legal_answer(question):
             "citation_status": "insufficient_context"
         }
 
-    # Step 2: Prepare context and sources
+    # Step 3: Prepare context and sources
 
     context, sources = prepare_context(
         documents
@@ -58,11 +75,11 @@ def generate_legal_answer(question):
     print("\n===== AVAILABLE SOURCES =====")
     print(sources)
 
-    # Step 3: Load LLM
+    # Step 4: Load LLM
 
     llm = get_llm()
 
-    # Step 4: Create LangChain pipeline
+    # Step 5: Create LangChain pipeline
 
     chain = (
         legal_prompt
@@ -70,17 +87,17 @@ def generate_legal_answer(question):
         | StrOutputParser()
     )
 
-    # Step 5: Generate answer
+    # Step 6: Generate answer
 
     answer = chain.invoke({
         "context": context,
-        "question": question
+        "question": standalone_question
     }).strip()
 
     print("\n===== GENERATED ANSWER =====")
     print(answer)
 
-    # Step 6: Process citations
+    # Step 7: Process citations
 
     citations, invalid_citations = (
         extract_citations(
@@ -95,7 +112,7 @@ def generate_legal_answer(question):
     print("\n===== INVALID CITATIONS =====")
     print(invalid_citations)
 
-    # Step 7: Reject unsupported citation IDs
+    # Step 8: Reject unsupported citation IDs
 
     if invalid_citations or not citations:
 
@@ -108,7 +125,7 @@ def generate_legal_answer(question):
             "citation_status": "unverified"
         }
 
-    # Step 8: Return answer and citations
+    # Step 9: Return answer and citations
 
     print("\n===== VALIDATION SUCCESSFUL =====")
 

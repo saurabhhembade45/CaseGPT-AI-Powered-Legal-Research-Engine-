@@ -7,7 +7,7 @@ from app.routes.search import (
 from app.routes.chat import (
     router as chat_router
 )
-
+from app.routes.legal import router as legal_router
 
 app = FastAPI(
     title="CaseGPT AI Service",
@@ -27,3 +27,5 @@ def health_check():
 app.include_router(search_router)
 
 app.include_router(chat_router)
+
+app.include_router(legal_router)

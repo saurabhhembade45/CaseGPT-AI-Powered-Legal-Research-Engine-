@@ -1,6 +1,7 @@
 from pathlib import Path
 from datetime import datetime, timezone
 import hashlib
+import json
 
 
 ACT_METADATA = {
@@ -56,19 +57,79 @@ def extract_metadata(file_path):
         file_path.read_bytes()
     ).hexdigest()
 
-    details = ACT_METADATA.get(file_path.stem, {})
+    is_judgment = (
+        file_path.parent.name == "judgments"
+    )
+
+    if is_judgment:
+
+        metadata_file = (
+            file_path.parent / "metadata.json"
+        )
+
+        if not metadata_file.exists():
+            raise ValueError(
+                "Judgment metadata.json not found"
+            )
+
+        metadata = json.loads(
+            metadata_file.read_text(
+                encoding="utf-8"
+            )
+        )
+
+        details = metadata.get(file_path.name)
+
+        if not details:
+            raise ValueError(
+                f"Missing metadata: {file_path.name}"
+            )
+
+    else:
+
+        details = ACT_METADATA.get(
+            file_path.stem,
+            {}
+        )
 
     return {
         "document_id": document_id,
         "file_name": file_path.name,
-        "title": details.get("title", file_path.stem),
+
+        "title": details.get(
+            "title",
+            file_path.stem
+        ),
+
         "year": details.get("year"),
-        "category": details.get("category", "Unknown"),
-        "document_type": "act",
+
+        "category": details.get(
+            "category",
+            "Unknown"
+        ),
+
+        "document_type": (
+            "judgment" if is_judgment else "act"
+        ),
+
+        "court": details.get("court"),
+
+        "case_number": details.get("case_number"),
+
         "jurisdiction": "India",
-        "source": "India Code",
-        "source_url": None,
+
+        "source": details.get(
+            "source",
+            "Unknown" if is_judgment else "India Code"
+        ),
+
+        "source_url": details.get("source_url"),
+
         "version_verified": False,
+
         "file_size": file_path.stat().st_size,
-        "ingested_at": datetime.now(timezone.utc).isoformat()
+
+        "ingested_at": datetime.now(
+            timezone.utc
+        ).isoformat()
     }
