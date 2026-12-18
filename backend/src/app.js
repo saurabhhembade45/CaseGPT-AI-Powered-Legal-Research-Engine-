@@ -11,6 +11,8 @@ import conversationRoutes from "./routes/conversation.routes.js";
 import legalRoutes from "./routes/legal.routes.js";
 import documentRoutes from "./routes/document.routes.js";
 import agentRoutes from "./routes/agent.routes.js";
+import bookmarkRoutes from "./routes/bookmark.routes.js";
+import reportRoutes from "./routes/report.routes.js";
 
 const app = express();
 
@@ -35,6 +37,8 @@ app.use("/api/conversations", conversationRoutes);
 app.use("/api/legal", legalRoutes);
 app.use("/api/documents", documentRoutes); 
 app.use("/api/agents", agentRoutes); 
+app.use("/api/bookmarks", bookmarkRoutes);
+app.use("/api/reports", reportRoutes);
 // Handle invalid routes
 app.use(notFound);
 

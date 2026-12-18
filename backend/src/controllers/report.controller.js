@@ -1,0 +1,144 @@
+import * as reportService from "../services/report.service.js";
+
+
+export const create = async (req, res, next) => {
+
+    try {
+
+        const data = await reportService.createReport(
+            req.user.id,
+            req.body
+        );
+
+        res.status(201).json({
+
+            success: true,
+
+            message: "Research report generated",
+
+            data
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+
+export const getAll = async (req, res, next) => {
+
+    try {
+
+        const data = await reportService.getReports(
+            req.user.id
+        );
+
+        res.status(200).json({
+
+            success: true,
+
+            data
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+
+export const getById = async (req, res, next) => {
+
+    try {
+
+        const data = await reportService.getReport(
+            req.params.id,
+            req.user.id
+        );
+
+        res.status(200).json({
+
+            success: true,
+
+            data
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+
+export const download = async (req, res, next) => {
+
+    try {
+
+        const buffer = await reportService.downloadReport(
+            req.params.id,
+            req.user.id
+        );
+
+        res.setHeader(
+            "Content-Type",
+            "application/pdf"
+        );
+
+        res.setHeader(
+
+            "Content-Disposition",
+
+            `attachment; filename="CaseGPT-${req.params.id}.pdf"`
+
+        );
+
+        res.setHeader(
+            "Cache-Control",
+            "no-store"
+        );
+
+        res.status(200).send(buffer);
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};
+
+
+export const remove = async (req, res, next) => {
+
+    try {
+
+        await reportService.deleteReport(
+            req.params.id,
+            req.user.id
+        );
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Report deleted successfully"
+
+        });
+
+    } catch (error) {
+
+        next(error);
+
+    }
+
+};

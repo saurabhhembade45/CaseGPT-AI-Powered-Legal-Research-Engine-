@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -36,6 +35,8 @@ model User {
 
   conversations     Conversation[]
   uploadedDocuments UploadedDocument[]
+  bookmarks         Bookmark[]
+  reports           Report[]
 
   @@map("users")
 }
@@ -88,4 +89,37 @@ model UploadedDocument {
 
   @@index([userId, createdAt])
   @@map("uploaded_documents")
+}
+
+model Bookmark {
+  id         String   @id @default(uuid())
+  userId     String
+  documentId String
+  title      String
+  category   String?
+  sourceUrl  String?
+  notes      String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, documentId])
+  @@index([userId, createdAt])
+  @@map("bookmarks")
+}
+
+model Report {
+  id                 String   @id @default(uuid())
+  userId             String
+  title              String
+  question           String   @db.Text
+  content            Json
+  citations          Json
+  verificationStatus String
+  createdAt          DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("reports")
 }
