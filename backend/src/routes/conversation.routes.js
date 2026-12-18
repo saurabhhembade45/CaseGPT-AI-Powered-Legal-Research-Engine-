@@ -31,6 +31,14 @@ import {
     chatSchema
 } from "../validators/chat.validator.js";
 
+import {
+    agentChat
+} from "../controllers/agent.controller.js";
+
+import {
+    agentSchema
+} from "../validators/agent.validator.js";
+
 const router = express.Router();
 
 router.post(
@@ -65,6 +73,17 @@ router.post(
     authenticate,
     validate(chatSchema),
     ask
+);
+router.post(
+
+    "/:id/agent-chat",
+
+    authenticate,
+
+    validate(agentSchema),
+
+    agentChat
+
 );
 
 export default router;

@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -17,6 +18,13 @@ enum MessageRole {
   SYSTEM
 }
 
+enum DocumentStatus {
+  PROCESSING
+  READY
+  FAILED
+  DELETING
+}
+
 model User {
   id        String   @id @default(uuid())
   name      String
@@ -26,7 +34,8 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  conversations Conversation[]
+  conversations     Conversation[]
+  uploadedDocuments UploadedDocument[]
 
   @@map("users")
 }
@@ -51,10 +60,32 @@ model Message {
   role           MessageRole
   content        String      @db.Text
   citations      Json?
+  agentRoute     String?
+  agentMetadata  Json?
   createdAt      DateTime    @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId, createdAt])
   @@map("messages")
+}
+
+model UploadedDocument {
+  id           String         @id @default(uuid())
+  userId       String
+  originalName String
+  storageKey   String         @unique
+  mimeType     String
+  fileSize     Int
+  status       DocumentStatus @default(PROCESSING)
+  totalPages   Int?
+  totalChunks  Int?
+  errorMessage String?        @db.Text
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@map("uploaded_documents")
 }

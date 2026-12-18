@@ -23,7 +23,7 @@ def get_llm():
         model=GEMINI_MODEL,
         max_tokens=1500,
         timeout=30,
-        max_retries=1
+        max_retries=3
     )
 
     return llm

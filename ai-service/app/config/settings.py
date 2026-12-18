@@ -45,3 +45,32 @@ RERANKER_MODEL = os.getenv(
 RERANK_TOP_K = int(
     os.getenv("RERANK_TOP_K", "5")
 )
+
+INTERNAL_SERVICE_KEY = os.getenv(
+    "INTERNAL_SERVICE_KEY"
+)
+
+PRIVATE_COLLECTION_NAME = os.getenv(
+    "PRIVATE_COLLECTION_NAME",
+    "private_legal_documents"
+)
+
+PRIVATE_MAX_PAGES = int(
+    os.getenv("PRIVATE_MAX_PAGES", "100")
+)
+
+PRIVATE_MAX_CHUNKS = int(
+    os.getenv("PRIVATE_MAX_CHUNKS", "1000")
+)
+
+PRIVATE_RAG_TOP_K = int(
+    os.getenv("PRIVATE_RAG_TOP_K", "5")
+)
+
+AGENT_MAX_RETRIES = min(
+    2,
+    max(
+        0,
+        int(os.getenv("AGENT_MAX_RETRIES", "1"))
+    )
+)

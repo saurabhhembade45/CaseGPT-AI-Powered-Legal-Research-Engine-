@@ -27,9 +27,9 @@ def prepare_context(documents):
             "chunk_id": document["chunk_id"],
             "title": document["title"],
             "page_number": document["page_number"],
-            "category": document["category"],
-            "source": document["source"],
-            "source_url": document["source_url"],
+            "category": document.get("category"),
+            "source": document.get("source"),
+            "source_url": document.get("source_url"),
             "score": document["score"]
         })
 

@@ -9,6 +9,8 @@ import errorHandler from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import conversationRoutes from "./routes/conversation.routes.js";
 import legalRoutes from "./routes/legal.routes.js";
+import documentRoutes from "./routes/document.routes.js";
+import agentRoutes from "./routes/agent.routes.js";
 
 const app = express();
 
@@ -31,6 +33,8 @@ app.use("/api/db", dbRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/legal", legalRoutes);
+app.use("/api/documents", documentRoutes); 
+app.use("/api/agents", agentRoutes); 
 // Handle invalid routes
 app.use(notFound);
 
