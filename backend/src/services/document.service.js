@@ -2,16 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import prisma from "../config/db.js";
-
 import AppError from "../utils/AppError.js";
 
-import {
-    PRIVATE_UPLOAD_DIR
-} from "../config/storage.js";
-
-import {
-    validatePDFSignature
-} from "../utils/fileValidation.js";
+import { PRIVATE_UPLOAD_DIR } from "../config/storage.js";
+import { validatePDFSignature } from "../utils/fileValidation.js";
 
 import {
     ingestPrivateDocument,
@@ -21,7 +15,6 @@ import {
 
 
 const documentSelect = {
-
     id: true,
     originalName: true,
     mimeType: true,
@@ -32,7 +25,6 @@ const documentSelect = {
     errorMessage: true,
     createdAt: true,
     updatedAt: true
-
 };
 
 
@@ -53,10 +45,8 @@ const removeFile = async filePath => {
 };
 
 
-export const uploadDocument = async (
-    userId,
-    file
-) => {
+// Upload and process PDF synchronously
+export const uploadDocument = async (userId, file) => {
 
     if (!file) {
 
@@ -71,9 +61,7 @@ export const uploadDocument = async (
 
     try {
 
-        await validatePDFSignature(
-            file.path
-        );
+        await validatePDFSignature(file.path);
 
         document = await prisma.uploadedDocument.create({
 
@@ -81,8 +69,7 @@ export const uploadDocument = async (
 
                 userId,
 
-                originalName:
-                    file.originalname.slice(0, 255),
+                originalName: file.originalname.slice(0, 255),
 
                 storageKey: file.filename,
 
@@ -154,9 +141,7 @@ export const uploadDocument = async (
 
     } catch (error) {
 
-        // A timeout does not guarantee that Python stopped.
-        // Leave uncertain jobs in PROCESSING state.
-
+        // Python may still be processing after a timeout.
         if (
             error.statusCode === 504 ||
             error.statusCode === 503
@@ -169,10 +154,7 @@ export const uploadDocument = async (
                 },
 
                 data: {
-
-                    errorMessage:
-                        "Processing outcome is uncertain"
-
+                    errorMessage: "Processing outcome is uncertain"
                 },
 
                 select: documentSelect
@@ -191,8 +173,7 @@ export const uploadDocument = async (
 
                 status: "FAILED",
 
-                errorMessage:
-                    "Document processing failed"
+                errorMessage: "Document processing failed"
 
             },
 
@@ -205,40 +186,49 @@ export const uploadDocument = async (
 };
 
 
-export const getDocuments = async userId => {
+// Get all documents belonging to the user
+export const getDocuments = async (
+    userId,
+    skip = 0,
+    take = 50
+) => {
 
-    return prisma.uploadedDocument.findMany({
+    const [data, total] = await Promise.all([
 
-        where: {
-            userId
-        },
+        prisma.uploadedDocument.findMany({
 
-        orderBy: {
-            createdAt: "desc"
-        },
+            where: { userId },
 
-        take: 50,
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ],
 
-        select: documentSelect
+            skip,
+            take,
 
-    });
+            select: documentSelect
 
+        }),
+
+        prisma.uploadedDocument.count({
+            where: { userId }
+        })
+
+    ]);
+
+    return { data, total };
 };
 
 
-export const getDocument = async (
-    documentId,
-    userId
-) => {
+// Get a single document
+export const getDocument = async (documentId, userId) => {
 
     const document = await prisma.uploadedDocument.findFirst({
 
         where: {
-
             id: documentId,
-
             userId
-
         },
 
         select: documentSelect
@@ -259,6 +249,7 @@ export const getDocument = async (
 };
 
 
+// Ask questions about a private PDF
 export const askDocument = async (
     documentId,
     userId,
@@ -289,8 +280,6 @@ export const askDocument = async (
 
     });
 
-    // Recheck state before returning the answer.
-
     const currentDocument = await getDocument(
         documentId,
         userId
@@ -310,6 +299,7 @@ export const askDocument = async (
 };
 
 
+// Delete a private document
 export const deleteDocument = async (
     documentId,
     userId
@@ -318,11 +308,8 @@ export const deleteDocument = async (
     const document = await prisma.uploadedDocument.findFirst({
 
         where: {
-
             id: documentId,
-
             userId
-
         }
 
     });

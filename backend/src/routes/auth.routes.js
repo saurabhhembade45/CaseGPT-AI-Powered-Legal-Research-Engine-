@@ -13,14 +13,54 @@ import {
     loginSchema
 } from "../validators/auth.validator.js";
 
-import { authenticate } from "../middlewares/auth.middleware.js";
+import {
+    authenticate
+} from "../middlewares/auth.middleware.js";
+
+import {
+    loginLimiter,
+    registerLimiter
+} from "../middlewares/rateLimit.middleware.js";
+
 
 const router = express.Router();
 
-router.post("/register", validate(registerSchema), register);
 
-router.post("/login", validate(loginSchema), login);
+router.post(
 
-router.get("/me", authenticate, getMe);
+    "/register",
+
+    registerLimiter,
+
+    validate(registerSchema),
+
+    register
+
+);
+
+
+router.post(
+
+    "/login",
+
+    loginLimiter,
+
+    validate(loginSchema),
+
+    login
+
+);
+
+
+router.get(
+
+    "/me",
+
+    authenticate,
+
+    getMe
+
+);
+
 
 export default router;

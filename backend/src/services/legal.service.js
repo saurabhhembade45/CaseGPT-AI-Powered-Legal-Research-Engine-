@@ -1,6 +1,7 @@
 import axios from "axios";
 import { getDocument } from "./document.service.js";
 import AppError from "../utils/AppError.js";
+import { getCache, setCache } from "./cache.service.js";
 
 
 const requestAI = async (
@@ -21,7 +22,10 @@ const requestAI = async (
 
             params,
 
-            headers: { "X-Internal-Key": process.env.INTERNAL_SERVICE_KEY },
+            headers: {
+                "X-Internal-Key": process.env.INTERNAL_SERVICE_KEY
+            },
+
             timeout: 120000
         });
 
@@ -80,14 +84,34 @@ const requestAI = async (
 };
 
 
-export const getDocuments = (documentType) => {
+// Get public legal documents with Redis caching
+export const getDocuments = async (documentType) => {
 
-    return requestAI(
+    const cacheKey =
+        `casegpt:public:library:v1:${documentType || "all"}`;
+
+    const cachedData = await getCache(cacheKey);
+
+    if (cachedData !== null) {
+
+        console.log(`[Redis] Cache HIT: ${cacheKey}`);
+
+        return cachedData;
+    }
+
+    console.log(`[Redis] Cache MISS: ${cacheKey}`);
+
+    const documents = await requestAI(
         "GET",
         "documents",
         undefined,
         { document_type: documentType }
     );
+
+    // Cache public documents for 5 minutes
+    await setCache(cacheKey, documents, 300);
+
+    return documents;
 };
 
 
@@ -112,27 +136,87 @@ export const findSimilarCases = (data) => {
 
 
 async function analyze(endpoint, data, userId) {
-    // Validated analysis bodies contain only library hashes or private UUIDs.
-    const privateIds = Object.values(data).filter(id => id.length === 36);
-    if (!privateIds.length) return requestAI("POST", endpoint, data);
-    if (!userId) throw new AppError("Authentication required", 401);
+
+    // Validated analysis bodies contain only
+    // library hashes or private UUIDs.
+
+    const privateIds = Object.values(data).filter(
+        id => id.length === 36
+    );
+
+    if (!privateIds.length) {
+
+        return requestAI(
+            "POST",
+            endpoint,
+            data
+        );
+    }
+
+    if (!userId) {
+
+        throw new AppError(
+            "Authentication required",
+            401
+        );
+    }
 
     async function checkAccess() {
-        await Promise.all(privateIds.map(async id => {
-            const document = await getDocument(id, userId);
-            if (document.status !== "READY") {
-                throw new AppError("Document is not ready", 409);
-            }
-        }));
+
+        await Promise.all(
+            privateIds.map(async id => {
+
+                const document = await getDocument(
+                    id,
+                    userId
+                );
+
+                if (document.status !== "READY") {
+
+                    throw new AppError(
+                        "Document is not ready",
+                        409
+                    );
+                }
+            })
+        );
     }
 
     await checkAccess();
-    const result = await requestAI("POST", endpoint, { ...data, user_id: userId });
-    // A PDF can be deleted while the model is generating a response.
+
+    const result = await requestAI(
+        "POST",
+        endpoint,
+        {
+            ...data,
+            user_id: userId
+        }
+    );
+
+    // A PDF can be deleted while the model
+    // is generating a response.
+
     await checkAccess();
+
     return result;
 }
 
-export const summarizeDocument = (data, userId) => analyze("summarize", data, userId);
 
-export const compareCases = (data, userId) => analyze("compare", data, userId);
+export const summarizeDocument = (data, userId) => {
+
+    return analyze(
+        "summarize",
+        data,
+        userId
+    );
+};
+
+
+export const compareCases = (data, userId) => {
+
+    return analyze(
+        "compare",
+        data,
+        userId
+    );
+};

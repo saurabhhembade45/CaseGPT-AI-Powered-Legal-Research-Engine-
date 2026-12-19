@@ -6,6 +6,11 @@ import {
     deleteConversation
 } from "../services/conversation.service.js";
 
+import {
+    getPagination,
+    getPaginationMeta
+} from "../utils/pagination.js";
+
 export const create = async (req, res, next) => {
     try {
 
@@ -31,14 +36,24 @@ export const create = async (req, res, next) => {
 export const getAll = async (req, res, next) => {
     try {
 
-        const userId = req.user.id;
+        const { page, limit, skip, take } =
+            getPagination(req.query, 50);
 
-        const conversations = await getAllConversations(userId);
+        const { data, total } =
+            await getAllConversations(
+                req.user.id,
+                skip,
+                take
+            );
 
         return res.status(200).json({
             success: true,
-            message: "Conversations retrieved successfully",
-            data: conversations
+            data,
+            pagination: getPaginationMeta(
+                page,
+                limit,
+                total
+            )
         });
 
     } catch (error) {

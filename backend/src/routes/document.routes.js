@@ -1,6 +1,8 @@
 import express from "express";
 
-import { authenticate } from "../middlewares/auth.middleware.js";
+import {
+    authenticate
+} from "../middlewares/auth.middleware.js";
 
 import validate from "../middlewares/validate.middleware.js";
 
@@ -19,27 +21,13 @@ import {
 
 const router = express.Router();
 
-
 router.use(authenticate);
 
+router.post("/upload", upload);
 
-router.post(
-    "/upload",
-    upload
-);
+router.get("/", getAll);
 
-
-router.get(
-    "/",
-    getAll
-);
-
-
-router.get(
-    "/:id",
-    getById
-);
-
+router.get("/:id", getById);
 
 router.post(
     "/:id/ask",
@@ -47,11 +35,6 @@ router.post(
     ask
 );
 
-
-router.delete(
-    "/:id",
-    remove
-);
-
+router.delete("/:id", remove);
 
 export default router;

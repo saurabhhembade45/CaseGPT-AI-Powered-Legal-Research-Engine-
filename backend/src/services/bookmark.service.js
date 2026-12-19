@@ -116,22 +116,29 @@ export const createBookmark = async (
 };
 
 
-export const getBookmarks = async userId => {
+export const getBookmarks = async (userId, skip = 0, take = 100) => {
 
-    return prisma.bookmark.findMany({
+    const [data, total] = await Promise.all([
 
-        where: {
-            userId
-        },
+        prisma.bookmark.findMany({
+            where: { userId },
 
-        orderBy: {
-            createdAt: "desc"
-        },
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ],
 
-        take: 100
+            skip,
+            take
+        }),
 
-    });
+        prisma.bookmark.count({
+            where: { userId }
+        })
 
+    ]);
+
+    return { data, total };
 };
 
 

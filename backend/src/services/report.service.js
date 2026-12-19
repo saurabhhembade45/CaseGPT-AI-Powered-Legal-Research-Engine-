@@ -146,36 +146,43 @@ export const createReport = async (
 };
 
 
-export const getReports = async userId => {
+export const getReports = async (
+    userId,
+    skip = 0,
+    take = 50
+) => {
 
-    return prisma.report.findMany({
+    const [data, total] = await Promise.all([
 
-        where: {
-            userId
-        },
+        prisma.report.findMany({
 
-        select: {
+            where: { userId },
 
-            id: true,
+            select: {
+                id: true,
+                title: true,
+                question: true,
+                verificationStatus: true,
+                createdAt: true
+            },
 
-            title: true,
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ],
 
-            question: true,
+            skip,
+            take
 
-            verificationStatus: true,
+        }),
 
-            createdAt: true
+        prisma.report.count({
+            where: { userId }
+        })
 
-        },
+    ]);
 
-        orderBy: {
-            createdAt: "desc"
-        },
-
-        take: 50
-
-    });
-
+    return { data, total };
 };
 
 

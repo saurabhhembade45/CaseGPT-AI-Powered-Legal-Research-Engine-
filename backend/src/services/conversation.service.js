@@ -12,18 +12,35 @@ export const createConversation = async (userId, title) => {
     return conversation;
 };
 
-export const getAllConversations = async (userId) => {
-    const conversations = await prisma.conversation.findMany({
-        where: {
-            userId
-        },
-        orderBy: {
-            updatedAt: "desc"
-        },
-        take: 50
-    });
+export const getAllConversations = async (
+    userId,
+    skip = 0,
+    take = 50
+) => {
 
-    return conversations;
+    const [data, total] = await Promise.all([
+
+        prisma.conversation.findMany({
+
+            where: { userId },
+
+            orderBy: [
+                { updatedAt: "desc" },
+                { id: "desc" }
+            ],
+
+            skip,
+            take
+
+        }),
+
+        prisma.conversation.count({
+            where: { userId }
+        })
+
+    ]);
+
+    return { data, total };
 };
 
 export const getConversationById = async (id, userId) => {
@@ -92,4 +109,64 @@ export const deleteConversation = async (id, userId) => {
 
         throw error;
     }
+};
+
+export const getConversationMessages = async (
+    conversationId,
+    userId,
+    skip = 0,
+    take = 30
+) => {
+
+    const conversation = await prisma.conversation.findFirst({
+
+        where: {
+            id: conversationId,
+            userId
+        },
+
+        select: {
+            id: true
+        }
+
+    });
+
+    if (!conversation) {
+
+        throw new AppError(
+            "Conversation not found",
+            404
+        );
+
+    }
+
+    const where = {
+        conversationId,
+        conversation: { userId }
+    };
+
+    const [messages, total] = await Promise.all([
+
+        prisma.message.findMany({
+
+            where,
+
+            orderBy: [
+                { createdAt: "desc" },
+                { id: "desc" }
+            ],
+
+            skip,
+            take
+
+        }),
+
+        prisma.message.count({ where })
+
+    ]);
+
+    return {
+        data: messages.reverse(),
+        total
+    };
 };

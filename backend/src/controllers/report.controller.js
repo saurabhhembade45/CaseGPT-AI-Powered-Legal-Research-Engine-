@@ -3,6 +3,10 @@ import * as reportService from "../services/report.service.js";
 
 import { withComparison } from "./usage.controller.js";
 import { runMetered } from "../services/usage.service.js";
+import {
+    getPagination,
+    getPaginationMeta
+} from "../utils/pagination.js";
 
 export const create = async (req, res) => {
     const features = withComparison("reports")(req.body);
@@ -19,15 +23,27 @@ export const getAll = async (req, res, next) => {
 
     try {
 
-        const data = await reportService.getReports(
-            req.user.id
-        );
+        const { page, limit, skip, take } =
+            getPagination(req.query, 50);
+
+        const { data, total } =
+            await reportService.getReports(
+                req.user.id,
+                skip,
+                take
+            );
 
         res.status(200).json({
 
             success: true,
 
-            data
+            data,
+
+            pagination: getPaginationMeta(
+                page,
+                limit,
+                total
+            )
 
         });
 

@@ -17,9 +17,10 @@ import {
 import { request } from "../api";
 import { useUsage } from "../useUsage";
 import { PlanSummary, UsagePage } from "../Usage";
-import { routes, useAction, useList, WorkspaceContext } from "./data";
+import { routes, WorkspaceContext } from "./data";
+import { usePages, useBookmarks } from "./usePages";
 import Assistant from "./Assistant";
-import { Feedback, ListState } from "./Shared";
+import { ListState } from "./Shared";
 import { LegalSearch, Library } from "./Research";
 import { Documents, Reports, Saved } from "./Collections";
 import "./Workspace.css";
@@ -58,9 +59,8 @@ export default function Workspace({ page, session, toggle, brand, logout }) {
     },
     [session.accessToken, retry],
   );
-  const bookmarks = useList(api, "bookmarks");
-  const threads = useList(api, "conversations");
-  const opening = useAction();
+  const bookmarks = useBookmarks(api, page === "bookmarks");
+  const threads = usePages(api, "conversations", { append: true });
   const [initial, reset] = useState({ messages: [], version: 0 });
   const [thread, onThread] = useState(null);
   const [attachment, setAttachment] = useState(null);
@@ -113,6 +113,7 @@ export default function Workspace({ page, session, toggle, brand, logout }) {
     closeMenu();
     window.location.assign("#workspace");
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (conversation?.id) return;
     requestAnimationFrame(() =>
       document
         .querySelector(".composer textarea")
@@ -120,10 +121,11 @@ export default function Workspace({ page, session, toggle, brand, logout }) {
     );
   }
   function openThread(id) {
-    closeMenu();
-    opening.run("Loading research…", async () =>
-      start(await api("conversations/" + id)),
-    );
+    if (page === "workspace" && thread === id) {
+      closeMenu();
+      return;
+    }
+    start({ id, messages: [] });
   }
   const context = {
     api,
@@ -195,12 +197,11 @@ export default function Workspace({ page, session, toggle, brand, logout }) {
             <ChevronRight />
           </a>
           <div className="recent">
-            <ListState list={threads} />
+            {!threads.data && <ListState list={threads} />}
             {threads.data?.slice(0, 5).map((t) => (
               <button
                 onClick={() => openThread(t.id)}
                 key={t.id}
-                disabled={!!opening.pending}
                 title={t.title}
                 className={thread === t.id ? "selected" : ""}
               >
@@ -239,9 +240,6 @@ export default function Workspace({ page, session, toggle, brand, logout }) {
               </span>
               <b>{account.name}</b>
             </div>
-          </div>
-          <div className="open-status">
-            <Feedback action={opening} />
           </div>
           <main
             className="work-page research-home"

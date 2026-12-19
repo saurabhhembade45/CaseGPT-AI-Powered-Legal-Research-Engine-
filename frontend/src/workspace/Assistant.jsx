@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useMessages } from "./useMessages";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -43,19 +44,15 @@ export default function Assistant({
 }) {
   const { api, threads, usage } = useWorkspace();
   const [question, setQuestion] = useState("");
-  const [chat, setChat] = useState(initial);
+  const { chat, setChat, log, hasMore, loadOlder, retry } = useMessages(
+    api,
+    initial,
+    visible,
+  );
   const action = useAction();
   const input = useRef(null);
-  const disabled = !!action.pending;
-  const lastQuestion = useRef(null);
-  useEffect(() => {
-    if (visible && chat.messages.length > 2) {
-      lastQuestion.current?.scrollIntoView({
-        block: "start",
-        behavior: "instant",
-      });
-    }
-  }, [visible, chat.messages.length]);
+  const opening = chat.pendingPage === 1 || chat.failure?.page === 1;
+  const disabled = !!action.pending || opening;
   function insert(text) {
     setQuestion(text);
     action.clear();
@@ -99,16 +96,16 @@ export default function Assistant({
             thread = { id: created.id, messages: [] };
             if (input.current) onThread(created.id);
             setChat(thread);
-            threads.reload();
+            threads.first();
           }
           const result = await api(
             "conversations/" + thread.id + "/agent-chat",
             { body },
           );
           pair = [result.userMessage, result.assistantMessage];
-          threads.reload();
+          if (chat.id) threads.first();
         }
-        setChat({ ...thread, messages: [...thread.messages, ...pair] });
+        setChat((prev) => ({ ...prev, messages: [...prev.messages, ...pair] }));
         setQuestion("");
       },
     );
@@ -183,28 +180,52 @@ export default function Assistant({
         </small>
       )}
       {usage && <Limit feature={attachment ? "documentQA" : "research"} />}
-      {messages.length > 0 ? (
+      {messages.length > 0 || opening ? (
         <div className="chat-log">
-          {messages.map((m, i) =>
-            m.role === "USER" ? (
-              <h3
-                ref={i === messages.length - 2 ? lastQuestion : null}
-                className="asked"
-                key={m.id || i}
-              >
-                {m.content}
-              </h3>
-            ) : (
-              <Result
-                key={m.id || i}
-                privatePDF={!!attachment}
-                data={
-                  m.agentMetadata?.structuredResult ?? { answer: m.content }
-                }
-                citations={m.citations}
-              />
-            ),
+          {(hasMore || opening) && (
+            <div className="older-messages">
+              {chat.failure ? (
+                <div className="feedback failure" role="alert">
+                  {chat.failure.message}
+                  <button onClick={retry}>Retry</button>
+                </div>
+              ) : chat.pendingPage ? (
+                <Feedback
+                  action={{
+                    pending: opening
+                      ? "Loading research..."
+                      : "Loading older messages...",
+                  }}
+                />
+              ) : (
+                <button className="sub-action" onClick={loadOlder}>
+                  Load older messages
+                </button>
+              )}
+            </div>
           )}
+          <div ref={log} className="chat-messages">
+            {messages.map((m, i) =>
+              m.role === "USER" ? (
+                <h3 className="asked" key={m.id || i}>
+                  {m.content}
+                </h3>
+              ) : (
+                <Result
+                  key={m.id || i}
+                  privatePDF={!!attachment}
+                  data={
+                    m.agentMetadata?.structuredResult ?? { answer: m.content }
+                  }
+                  citations={m.citations}
+                />
+              ),
+            )}
+          </div>
+        </div>
+      ) : chat.id ? (
+        <div className="empty">
+          No messages yet. Ask a question to start this conversation.
         </div>
       ) : (
         !attachment && (

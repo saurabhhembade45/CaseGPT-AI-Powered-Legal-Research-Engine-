@@ -1,0 +1,71 @@
+.paged-list {
+  scroll-margin-top: 64px;
+}
+.page-footer,
+.page-controls,
+.page-numbers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.page-footer {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  gap: 12px;
+  justify-content: space-between;
+}
+.page-controls button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 9px;
+  font-weight: 550;
+  color: var(--blue);
+  gap: 4px;
+  border-radius: 7px;
+}
+.page-controls svg {
+  width: 16px;
+}
+.page-controls button:hover:enabled {
+  background: var(--frame);
+}
+.page-controls button[aria-current],
+.page-controls button[aria-current]:hover {
+  background: var(--button);
+  color: var(--on);
+}
+@media (max-width: 670px) {
+  .page-footer {
+    justify-content: center;
+  }
+  .page-controls {
+    width: 100%;
+  }
+}
+@media (max-width: 500px) {
+  .page-numbers {
+    order: -1;
+    width: 100%;
+  }
+}
+.chat-log {
+  overflow-anchor: none;
+}
+.chat-log .older-messages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  min-height: 44px;
+}
+.chat-log .sheet.answer:not(:last-child) {
+  animation: none;
+}
+.chat-log .older-messages .feedback {
+  margin: 0;
+}

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   ArrowUpRight,
   Bookmark,
@@ -148,8 +148,13 @@ export function Source({ url }) {
 export function Save({ id }) {
   const { api, bookmarks } = useWorkspace();
   const action = useAction();
-  if (!/^[0-9a-f]{64}$/.test(id)) return null;
-  const saved = bookmarks.data?.some((b) => b.documentId === id);
+  const valid = /^[0-9a-f]{64}$/.test(id);
+  const { ensure } = bookmarks;
+  useEffect(() => {
+    if (valid) ensure();
+  }, [valid, ensure]);
+  if (!valid) return null;
+  const saved = bookmarks.known.has(id);
   if (saved)
     return (
       <a className="sub-action" href="#bookmarks">
@@ -164,8 +169,13 @@ export function Save({ id }) {
         disabled={!!action.pending}
         onClick={() =>
           action.run("Saving…", async () => {
-            await api("bookmarks", { body: { documentId: id } });
-            bookmarks.reload();
+            try {
+              await api("bookmarks", { body: { documentId: id } });
+            } catch (error) {
+              // Previously saved items can live on a page we haven't requested.
+              if (error.status !== 409) throw error;
+            }
+            bookmarks.saved(id);
           })
         }
       >

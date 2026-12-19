@@ -1,3 +1,5 @@
+import PagedList from "./PagedList";
+import { usePages } from "./usePages";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -23,7 +25,7 @@ import { DocumentSelect } from "./Research";
 
 export function Documents() {
   const { api, usage, attach, detach } = useWorkspace();
-  const docs = useList(api, "documents");
+  const docs = usePages(api, "documents");
   const action = useAction();
   return (
     <>
@@ -32,8 +34,12 @@ export function Documents() {
         {usage && "Maximum size: " + usage.pdfMaxMB + " MB per PDF."}
       </PageTitle>
       <div className="row">
-        <Upload action={action} onUploaded={docs.reload} />
-        <button className="sub-action" onClick={docs.reload}>
+        <Upload action={action} onUploaded={docs.first} />
+        <button
+          className="sub-action"
+          onClick={docs.reload}
+          disabled={docs.loading}
+        >
           <RefreshCw />
           Refresh
         </button>
@@ -41,41 +47,43 @@ export function Documents() {
       <Feedback action={action} />
       <Limit feature="uploads" />
       <Limit feature="documentQA" />
-      <ListState
+      <PagedList
+        label="Documents"
         list={docs}
         empty="No documents yet. Upload a PDF to get started."
-      />
-      {docs.data?.map((d) => (
-        <article key={d.id} className="sheet library-entry">
-          <div>
-            <span className="eyebrow">{d.status}</span>
-            <h3>{d.originalName}</h3>
-            <small>
-              {dateLabel(d.createdAt)} · {Math.ceil(d.fileSize / 1024)} KB{" "}
-              {d.totalPages && " · " + d.totalPages + " pages"}
-            </small>
-            {d.errorMessage && <p>{d.errorMessage}</p>}
-          </div>
-          <div className="row">
-            {d.status === "READY" && (
-              <button className="sub-action" onClick={() => attach(d)}>
-                <MessageSquare />
-                Ask about PDF
-              </button>
-            )}
-            {d.status !== "PROCESSING" && (
-              <Remove
-                name={d.originalName}
-                path={"documents/" + d.id}
-                onRemoved={() => {
-                  detach(d);
-                  docs.reload();
-                }}
-              />
-            )}
-          </div>
-        </article>
-      ))}
+      >
+        {docs.data?.map((d) => (
+          <article key={d.id} className="sheet library-entry">
+            <div>
+              <span className="eyebrow">{d.status}</span>
+              <h3>{d.originalName}</h3>
+              <small>
+                {dateLabel(d.createdAt)} · {Math.ceil(d.fileSize / 1024)} KB{" "}
+                {d.totalPages && " · " + d.totalPages + " pages"}
+              </small>
+              {d.errorMessage && <p>{d.errorMessage}</p>}
+            </div>
+            <div className="row">
+              {d.status === "READY" && (
+                <button className="sub-action" onClick={() => attach(d)}>
+                  <MessageSquare />
+                  Ask about PDF
+                </button>
+              )}
+              {d.status !== "PROCESSING" && (
+                <Remove
+                  name={d.originalName}
+                  path={"documents/" + d.id}
+                  onRemoved={() => {
+                    detach(d);
+                    docs.remove(d.id);
+                  }}
+                />
+              )}
+            </div>
+          </article>
+        ))}
+      </PagedList>
     </>
   );
 }
@@ -116,7 +124,7 @@ function ReportContext({ mode }) {
 
 export function Reports() {
   const { api } = useWorkspace();
-  const list = useList(api, "reports");
+  const list = usePages(api, "reports");
   const [mode, setMode] = useState("question");
   const [report, select] = useState(null);
   const action = useAction();
@@ -129,7 +137,7 @@ export function Reports() {
       select(null);
       const result = await api("reports/generate", { body });
       select(result);
-      list.reload();
+      list.first();
       form.reset();
       setMode("question");
     });
@@ -194,42 +202,47 @@ export function Reports() {
         </>
       )}
       <h3 className="section-heading">Saved reports</h3>
-      <ListState list={list} empty="Your generated reports will appear here." />
-      {list.data?.map((r) => (
-        <div className="sheet library-entry" key={r.id}>
-          <div>
-            <h3>
-              <MarkdownText inline>{r.title}</MarkdownText>
-            </h3>
-            <small>{dateLabel(r.createdAt)}</small>
+      <PagedList
+        label="Reports"
+        list={list}
+        empty="Your generated reports will appear here."
+      >
+        {list.data?.map((r) => (
+          <div className="sheet library-entry" key={r.id}>
+            <div>
+              <h3>
+                <MarkdownText inline>{r.title}</MarkdownText>
+              </h3>
+              <small>{dateLabel(r.createdAt)}</small>
+            </div>
+            <div className="row">
+              <button
+                className="sub-action"
+                disabled={disabled}
+                onClick={() =>
+                  action.run("Opening report…", async () => {
+                    select(null);
+                    window.scrollTo({ top: 0, behavior: "instant" });
+                    select(await api("reports/" + r.id));
+                  })
+                }
+              >
+                Open report
+                <ArrowRight />
+              </button>
+              <Remove
+                disabled={disabled}
+                name={r.title}
+                path={"reports/" + r.id}
+                onRemoved={() => {
+                  if (report?.id === r.id) select(null);
+                  list.remove(r.id);
+                }}
+              />
+            </div>
           </div>
-          <div className="row">
-            <button
-              className="sub-action"
-              disabled={disabled}
-              onClick={() =>
-                action.run("Opening report…", async () => {
-                  select(null);
-                  window.scrollTo({ top: 0, behavior: "instant" });
-                  select(await api("reports/" + r.id));
-                })
-              }
-            >
-              Open report
-              <ArrowRight />
-            </button>
-            <Remove
-              disabled={disabled}
-              name={r.title}
-              path={"reports/" + r.id}
-              onRemoved={() => {
-                if (report?.id === r.id) select(null);
-                list.reload();
-              }}
-            />
-          </div>
-        </div>
-      ))}
+        ))}
+      </PagedList>
     </>
   );
 }
@@ -244,9 +257,9 @@ function SavedItem({ item, history }) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
     action.run("Saving…", async () => {
-      await api(path, { method: "PATCH", body });
+      const saved = await api(path, { method: "PATCH", body });
       edit(false);
-      list.reload();
+      list.update(saved);
     });
   }
   return (
@@ -318,7 +331,7 @@ function SavedItem({ item, history }) {
               name={item.title}
               onRemoved={() => {
                 if (history) forget(item.id);
-                list.reload();
+                list.remove(item.id);
               }}
             />
           </div>
@@ -339,7 +352,9 @@ export function Saved({ history = false }) {
           ? "Return to a conversation or organize your previous research."
           : "Keep important sources and your notes together."}
       </PageTitle>
-      <ListState
+      <PagedList
+        label={history ? "Conversations" : "Bookmarks"}
+        append={history}
         list={list}
         empty={
           history ? (
@@ -350,10 +365,11 @@ export function Saved({ history = false }) {
             </a>
           )
         }
-      />
-      {list.data?.map((item) => (
-        <SavedItem key={item.id} history={history} item={item} />
-      ))}
+      >
+        {list.data?.map((item) => (
+          <SavedItem key={item.id} history={history} item={item} />
+        ))}
+      </PagedList>
     </>
   );
 }

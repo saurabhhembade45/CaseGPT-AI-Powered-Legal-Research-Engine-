@@ -3,8 +3,14 @@ import {
     getMessages
 } from "../services/message.service.js";
 
+import {
+    getPagination,
+    getPaginationMeta
+} from "../utils/pagination.js";
+
 // Create Message
 export const create = async (req, res, next) => {
+
     try {
 
         const { id } = req.params;
@@ -30,17 +36,52 @@ export const create = async (req, res, next) => {
 
 // Retrieve Messages
 export const getAll = async (req, res, next) => {
+
     try {
 
         const { id } = req.params;
         const userId = req.user.id;
 
-        const messages = await getMessages(id, userId);
+        // Backward compatibility
+        if (
+            req.query.page === undefined &&
+            req.query.limit === undefined
+        ) {
+
+            const messages = await getMessages(id, userId);
+
+            return res.status(200).json({
+                success: true,
+                message: "Messages retrieved successfully",
+                data: messages
+            });
+
+        }
+
+        const { page, limit, skip, take } =
+            getPagination(req.query, 30);
+
+        const { data, total } = await getMessages(
+            id,
+            userId,
+            skip,
+            take
+        );
 
         return res.status(200).json({
+
             success: true,
+
             message: "Messages retrieved successfully",
-            data: messages
+
+            data,
+
+            pagination: getPaginationMeta(
+                page,
+                limit,
+                total
+            )
+
         });
 
     } catch (error) {
