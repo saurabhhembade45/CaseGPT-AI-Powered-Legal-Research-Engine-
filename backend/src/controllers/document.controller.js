@@ -4,6 +4,8 @@ import {
     documentIdSchema
 } from "../validators/document.validator.js";
 
+import { metered } from "./usage.controller.js";
+import { uploadPDF } from "../middlewares/upload.middleware.js";
 import AppError from "../utils/AppError.js";
 
 
@@ -27,41 +29,14 @@ const getValidatedId = req => {
 };
 
 
-export const upload = async (
-    req,
-    res,
-    next
-) => {
-
-    try {
-
-        const document = await documentService.uploadDocument(
-            req.user.id,
-            req.file
-        );
-
-        res.status(
-            document.status === "PROCESSING"
-                ? 202
-                : 201
-        ).json({
-
-            success: true,
-
-            message: "Document record created",
-
-            data: document
-
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
-};
-
+export const upload = metered("uploads", async (req, maxMB) => {
+    await uploadPDF(req, req.res, maxMB);
+    return documentService.uploadDocument(req.user.id, req.file);
+}, {
+    status: doc => doc.status === "PROCESSING" ? 202 : 201,
+    message: "Document record created",
+    charge: doc => doc.status === "READY" ? ["uploads"] : []
+});
 
 export const getAll = async (
     req,
@@ -122,36 +97,9 @@ export const getById = async (
 };
 
 
-export const ask = async (
-    req,
-    res,
-    next
-) => {
-
-    try {
-
-        const result = await documentService.askDocument(
-            getValidatedId(req),
-            req.user.id,
-            req.body.question
-        );
-
-        res.status(200).json({
-
-            success: true,
-
-            data: result
-
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
-};
-
+export const ask = metered("documentQA", req =>
+    documentService.askDocument(getValidatedId(req), req.user.id, req.body.question)
+);
 
 export const remove = async (
     req,

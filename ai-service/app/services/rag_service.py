@@ -38,21 +38,12 @@ def generate_legal_answer(question, history=None):
         history
     )
 
-    print("\n===== ORIGINAL QUESTION =====")
-    print(question)
-
-    print("\n===== STANDALONE QUESTION =====")
-    print(standalone_question)
-
     # Step 2: Retrieve relevant documents
 
     documents = hybrid_search(
         query=standalone_question,
         top_k=RAG_TOP_K
     )
-
-    print("\n===== RETRIEVED DOCUMENTS =====")
-    print("Total documents:", len(documents))
 
     if not documents:
 
@@ -68,12 +59,6 @@ def generate_legal_answer(question, history=None):
     context, sources = prepare_context(
         documents
     )
-
-    print("\n===== RETRIEVED CONTEXT =====")
-    print(context)
-
-    print("\n===== AVAILABLE SOURCES =====")
-    print(sources)
 
     # Step 4: Load LLM
 
@@ -94,9 +79,6 @@ def generate_legal_answer(question, history=None):
         "question": standalone_question
     }).strip()
 
-    print("\n===== GENERATED ANSWER =====")
-    print(answer)
-
     # Step 7: Process citations
 
     citations, invalid_citations = (
@@ -106,17 +88,9 @@ def generate_legal_answer(question, history=None):
         )
     )
 
-    print("\n===== VALID CITATIONS =====")
-    print(citations)
-
-    print("\n===== INVALID CITATIONS =====")
-    print(invalid_citations)
-
     # Step 8: Reject unsupported citation IDs
 
     if invalid_citations or not citations:
-
-        print("\n===== VALIDATION FAILED =====")
 
         return {
             "answer": INSUFFICIENT_INFORMATION,
@@ -126,8 +100,6 @@ def generate_legal_answer(question, history=None):
         }
 
     # Step 9: Return answer and citations
-
-    print("\n===== VALIDATION SUCCESSFUL =====")
 
     return {
         "answer": answer,

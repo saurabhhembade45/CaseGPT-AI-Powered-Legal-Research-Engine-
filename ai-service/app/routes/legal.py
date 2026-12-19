@@ -1,6 +1,7 @@
 import logging
 
-from typing import Literal
+from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
 
@@ -62,26 +63,23 @@ class SimilarCaseRequest(LegalQuestion):
     )
 
 
-class SummaryRequest(BaseModel):
+LibraryId = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+DocumentId = LibraryId | UUID
 
+
+class AnalysisRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-
-    document_id: str = Field(
-        pattern=r"^[a-f0-9]{64}$"
-    )
+    # Only the authenticated Node service supplies this field.
+    user_id: UUID | None = None
 
 
-class ComparisonRequest(BaseModel):
+class SummaryRequest(AnalysisRequest):
+    document_id: DocumentId
 
-    model_config = ConfigDict(extra="forbid")
 
-    case_one_id: str = Field(
-        pattern=r"^[a-f0-9]{64}$"
-    )
-
-    case_two_id: str = Field(
-        pattern=r"^[a-f0-9]{64}$"
-    )
+class ComparisonRequest(AnalysisRequest):
+    case_one_id: DocumentId
+    case_two_id: DocumentId
 
 
 def execute_service(function, *args):
@@ -158,7 +156,8 @@ def summarize(request: SummaryRequest):
 
     return execute_service(
         summarize_document,
-        request.document_id
+        str(request.document_id),
+        str(request.user_id) if request.user_id else None
     )
 
 
@@ -167,6 +166,7 @@ def compare(request: ComparisonRequest):
 
     return execute_service(
         compare_cases,
-        request.case_one_id,
-        request.case_two_id
+        str(request.case_one_id),
+        str(request.case_two_id),
+        str(request.user_id) if request.user_id else None
     )

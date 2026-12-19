@@ -1,73 +1,21 @@
-import {
-    executeAgent
-} from "../services/agent.service.js";
+import { executeAgent } from "../services/agent.service.js";
+import { askAgentQuestion } from "../services/agentChat.service.js";
+import { metered, withComparison } from "./usage.controller.js";
 
-import {
-    askAgentQuestion
-} from "../services/agentChat.service.js"; 
+function charge(data) {
+    const route = data.assistantMessage?.agentRoute ?? data.route;
+    const trace = data.assistantMessage?.agentMetadata?.executionTrace ?? data.execution_trace;
+    if (trace?.includes("fallback") || route === "clarification") return [];
+    return [route === "comparison" ? "comparisons" : "research"];
+}
 
-export const research = async (
-    req,
-    res,
-    next
-) => {
+export const research = metered(withComparison("research"), (req) => executeAgent(req.body), {
+    charge,
+    message: "Agent workflow completed",
+});
 
-    try {
-
-        const result = await executeAgent(
-            req.body
-        );
-
-        res.status(200).json({
-
-            success: true,
-
-            message: "Agent workflow completed",
-
-            data: result
-
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
-};
-
-export const agentChat = async (
-    req,
-    res,
-    next
-) => {
-
-    try {
-
-        const data = await askAgentQuestion(
-
-            req.params.id,
-
-            req.user.id,
-
-            req.body
-
-        );
-
-        res.status(201).json({
-
-            success: true,
-
-            message: "Agent response generated",
-
-            data
-
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
-};
+export const agentChat = metered(
+    withComparison("research"),
+    (req) => askAgentQuestion(req.params.id, req.user.id, req.body),
+    { charge, status: 201, message: "Agent response generated" },
+);

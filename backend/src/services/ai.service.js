@@ -43,6 +43,7 @@ export const generateLegalAnswer = async (
                 history
             },
             {
+                headers: { "X-Internal-Key": process.env.INTERNAL_SERVICE_KEY },
                 timeout: 120000
             }
         );

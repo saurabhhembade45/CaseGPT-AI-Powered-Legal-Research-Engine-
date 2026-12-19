@@ -1,0 +1,77 @@
+.analysis-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+.sheet.picker {
+  container-type: inline-size;
+  min-width: 0;
+  margin: 0;
+}
+.picker-field,
+.picker-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.picker-field select {
+  flex: 1;
+  width: 100%;
+}
+.picker-field span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.workspace .picker-field .btn {
+  background: var(--bg);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+.workspace .picker-field .btn:hover {
+  border-color: var(--hover);
+  background: var(--surface);
+}
+.picker-file {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 8px 10px 14px;
+  color: var(--accent);
+}
+.picker-file > svg {
+  flex-shrink: 0;
+}
+.picker-details {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.picker-details strong {
+  font-weight: 550;
+}
+.picker > small {
+  margin-top: 10px;
+}
+@container (max-width: 430px) {
+  .picker-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    text-align: center;
+  }
+  .picker-field select {
+    flex: none;
+  }
+}
+@media (max-width: 370px) {
+  .library-tabs a svg {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .analysis .stack > .btn {
+    width: 100%;
+  }
+}

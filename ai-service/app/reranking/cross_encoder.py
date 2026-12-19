@@ -2,6 +2,8 @@ from functools import lru_cache
 
 from sentence_transformers import CrossEncoder
 
+from app.services.model_loader import load_model
+
 from app.config.settings import (
     RERANKER_MODEL
 )
@@ -10,7 +12,8 @@ from app.config.settings import (
 @lru_cache(maxsize=1)
 def get_reranker():
 
-    return CrossEncoder(
+    return load_model(
+        CrossEncoder,
         RERANKER_MODEL,
         device="cpu",
         max_length=512

@@ -1,5 +1,5 @@
 from app.services.document_service import (
-    get_document,
+    analysis_document,
     select_document_chunks
 )
 
@@ -15,7 +15,7 @@ from app.prompts.research_prompts import comparison_prompt
 from app.schemas.legal import CaseComparison
 
 
-def compare_cases(case_one_id, case_two_id):
+def compare_cases(case_one_id, case_two_id, user_id=None):
 
     if case_one_id == case_two_id:
 
@@ -23,15 +23,15 @@ def compare_cases(case_one_id, case_two_id):
             "Select two different cases"
         )
 
-    case_one = get_document(case_one_id)
+    case_one = analysis_document(case_one_id, user_id)
 
-    case_two = get_document(case_two_id)
+    case_two = analysis_document(case_two_id, user_id)
 
     for case in [case_one, case_two]:
 
         if (
             case["metadata"]["document_type"]
-            != "judgment"
+            not in ("judgment", "private")
         ):
 
             raise ValueError(
@@ -39,14 +39,19 @@ def compare_cases(case_one_id, case_two_id):
             )
 
     case_one_chunks = select_document_chunks(
-        case_one_id,
+        case_one,
         max_chunks=8
     )
 
     case_two_chunks = select_document_chunks(
-        case_two_id,
+        case_two,
         max_chunks=8
     )
+
+    # Files with identical names must remain distinguishable in citations.
+    for side, chunks in enumerate((case_one_chunks, case_two_chunks), start=1):
+        for chunk in chunks:
+            chunk["comparison_side"] = side
 
     context, sources = prepare_context(
         case_one_chunks + case_two_chunks

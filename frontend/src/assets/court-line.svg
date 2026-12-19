@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 160" fill="none" stroke="#a9c5ea" stroke-linejoin="round">
+<defs>
+ <g id="column"><path d="M0 0h20v3H0zm1 3h18l-3 5H4zM5 8 4 58h12L15 8M8 9v48m4 0V9M2 58h16v4H2z"/></g>
+ <g id="wing"><path d="M0 107h150v5H0zm0 8h150v4H0zM0 124h150"/><path d="M62 107V94h30v13M68 104v-7h18v7M60 94v-3h34v3M65 91a12 12 0 0 1 24 0M77 79v-5"/>
+ <use href="#column" x="5" y="124"/><use href="#column" x="43" y="124"/><use href="#column" x="81" y="124"/><use href="#column" x="119" y="124"/></g>
+</defs>
+<g opacity=".45"><path d="M0 73h440M0 111h440M220 0v160M131 5v155M309 5v155" stroke-dasharray="2 5"/><circle cx="220" cy="151" r="142"/><circle cx="220" cy="151" r="127"/></g>
+<use href="#wing"/><use href="#wing" transform="translate(440 0) scale(-1 1)"/>
+<path d="M163 76v-9h114v9M167 67a53 43 0 0 1 106 0M179 67a41 43 0 0 1 82 0M195 67q2-36 25-43 23 7 25 43M220 24v43M212 24v-3h16v3M220 21v-9M159 76h122v4H159zM166 80v30m108 0V80M173 80v20m94 0V80M182 80v15m76 0V80M192 80v12m56 0V80M204 80v8m32 0v-8"/>
+<path d="m133 109 87-27 87 27H133Zm22-4 65-20 65 20zm-20 4h170v6H135zm4 6h162v4H139z"/>
+<circle cx="220" cy="97" r="5"/>
+<use href="#column" x="141" y="119"/><use href="#column" x="169" y="119"/><use href="#column" x="197" y="119"/><use href="#column" x="223" y="119"/><use href="#column" x="251" y="119"/><use href="#column" x="279" y="119"/></svg>

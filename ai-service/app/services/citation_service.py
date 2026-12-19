@@ -14,9 +14,11 @@ def prepare_context(documents):
 
         source_id = f"S{index}"
 
+        side = document.get("comparison_side")
+        label = f"Case {side} - " if side else ""
         context_parts.append(
             f"[{source_id}]\n"
-            f"Title: {document['title']}\n"
+            f"Title: {label}{document['title']}\n"
             f"PDF Page: {document['page_number']}\n"
             f"Text:\n{document['text']}"
         )

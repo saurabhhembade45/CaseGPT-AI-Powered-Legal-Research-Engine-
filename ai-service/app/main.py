@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from app.config.internal_auth import verify_internal_key
 
 from app.routes.search import router as search_router
 from app.routes.chat import router as chat_router
@@ -27,9 +28,10 @@ def health_check():
 
 
 # Register all routers
-app.include_router(search_router)
-app.include_router(chat_router)
-app.include_router(legal_router)
+internal = [Depends(verify_internal_key)]
+app.include_router(search_router, dependencies=internal)
+app.include_router(chat_router, dependencies=internal)
+app.include_router(legal_router, dependencies=internal)
 app.include_router(private_documents_router)
 app.include_router(agents_router)
 app.include_router(catalog_router)

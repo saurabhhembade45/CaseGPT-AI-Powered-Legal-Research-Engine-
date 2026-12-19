@@ -1,6 +1,8 @@
 from functools import lru_cache
 from sentence_transformers import SentenceTransformer
 
+from app.services.model_loader import load_model
+
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
@@ -15,7 +17,8 @@ QUERY_PREFIX = (
 @lru_cache(maxsize=1)
 def get_embedding_model():
 
-    model = SentenceTransformer(
+    model = load_model(
+        SentenceTransformer,
         MODEL_NAME,
         device="cpu"
     )

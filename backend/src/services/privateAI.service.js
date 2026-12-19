@@ -37,7 +37,7 @@ const requestPrivateAI = async (
 
         );
 
-        if (!response.data?.success) {
+        if (!response.data?.success || response.data.data == null) {
 
             throw new AppError(
                 "Invalid AI service response",

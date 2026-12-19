@@ -138,11 +138,11 @@ def execute_agent(request: AgentRequest):
 
         )
 
-    except Exception:
-
-        logger.error(
-            "Agent workflow execution failed"
-        )
+    except Exception as error:
+        # Log the failing stage without exposing prompts, history or API credentials.
+        tasks = [note.split(" with id ")[0] for note in getattr(error, "__notes__", [])
+                 if note.startswith("During task with name ")]
+        logger.error("Agent workflow failed (%s, %s)", type(error).__name__, tasks)
 
         raise HTTPException(
 

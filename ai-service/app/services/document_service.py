@@ -73,13 +73,18 @@ def get_document(document_id):
     )
 
 
-def select_document_chunks(
-    document_id,
-    max_chunks=12
-):
+def analysis_document(document_id, user_id=None):
+    if len(document_id) == 64:
+        return get_document(document_id)
+    if not user_id:
+        raise LookupError("Document not found")
 
-    document = get_document(document_id)
+    from app.private.retrieval import load_private_document
 
+    return load_private_document(user_id, document_id)
+
+
+def select_document_chunks(document, max_chunks=12):
     chunks = document["chunks"]
 
     if not chunks:

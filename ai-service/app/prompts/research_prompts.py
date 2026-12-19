@@ -83,6 +83,8 @@ Identify similarities and differences.
 Do not assume that the judgments are equivalent
 or that one overrules the other.
 
-Identify missing information and cite source IDs.
+Identify missing information and cite source IDs from both judgments.
+Use only what each document actually states. If it is not a judgment,
+say so explicitly and do not infer a decision or judicial reasoning.
 """)
 ])

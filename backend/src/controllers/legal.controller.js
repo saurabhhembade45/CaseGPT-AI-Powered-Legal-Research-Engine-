@@ -1,81 +1,16 @@
-import * as legalService from "../services/legal.service.js";
-
+import * as legal from "../services/legal.service.js";
 import AppError from "../utils/AppError.js";
+import { metered } from "./usage.controller.js";
 
-
-export const getDocuments = async (
-    req,
-    res,
-    next
-) => {
-
-    try {
-
-        const documentType = req.query.document_type;
-
-        if (
-            documentType !== undefined &&
-            !["act", "judgment"].includes(documentType)
-        ) {
-
-            throw new AppError(
-                "Invalid document type",
-                400
-            );
-        }
-
-        const data = await legalService.getDocuments(
-            documentType
-        );
-
-        res.status(200).json({
-            success: true,
-            data
-        });
-
-    } catch (error) {
-
-        next(error);
+export const getDocuments = metered("library", (req) => {
+    const type = req.query.document_type;
+    if (type !== undefined && !["act", "judgment"].includes(type)) {
+        throw new AppError("Invalid document type", 400);
     }
-};
+    return legal.getDocuments(type);
+});
 
-
-const createController = (service) => {
-
-    return async (req, res, next) => {
-
-        try {
-
-            const data = await service(req.body);
-
-            res.status(200).json({
-                success: true,
-                data
-            });
-
-        } catch (error) {
-
-            next(error);
-        }
-    };
-};
-
-
-export const findProvisions = createController(
-    legalService.findProvisions
-);
-
-
-export const findSimilarCases = createController(
-    legalService.findSimilarCases
-);
-
-
-export const summarizeDocument = createController(
-    legalService.summarizeDocument
-);
-
-
-export const compareCases = createController(
-    legalService.compareCases
-);
+export const findProvisions = metered("searches", (req) => legal.findProvisions(req.body));
+export const findSimilarCases = metered("searches", (req) => legal.findSimilarCases(req.body));
+export const summarizeDocument = metered("research", (req) => legal.summarizeDocument(req.body, req.user.id));
+export const compareCases = metered("comparisons", (req) => legal.compareCases(req.body, req.user.id));

@@ -42,6 +42,7 @@ export const executeAgent = async (data) => {
         if (
             !response.data?.success ||
             !result ||
+            !result.result ||
             !Array.isArray(result.citations) ||
             !Array.isArray(result.execution_trace)
         ) {

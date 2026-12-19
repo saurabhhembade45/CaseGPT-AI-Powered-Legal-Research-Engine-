@@ -1,29 +1,12 @@
 import * as bookmarkService from "../services/bookmark.service.js";
 
 
-export const create = async (req, res, next) => {
+import { metered } from "./usage.controller.js";
 
-    try {
-
-        const data = await bookmarkService.createBookmark(
-            req.user.id,
-            req.body
-        );
-
-        res.status(201).json({
-            success: true,
-            message: "Bookmark created",
-            data
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
-};
-
+export const create = metered("bookmarks",
+    req => bookmarkService.createBookmark(req.user.id, req.body),
+    { status: 201, message: "Bookmark created" }
+);
 
 export const getAll = async (req, res, next) => {
 

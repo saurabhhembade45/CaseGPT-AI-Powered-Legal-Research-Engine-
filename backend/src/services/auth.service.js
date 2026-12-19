@@ -27,6 +27,7 @@ export const registerUser = async ({ name, email, password }) => {
                 name: true,
                 email: true,
                 role: true,
+                plan: true,
                 createdAt: true
             }
         });
@@ -68,7 +69,8 @@ export const loginUser = async ({ email, password }) => {
             id: user.id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            plan: user.plan
         },
         accessToken
     };

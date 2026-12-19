@@ -26,6 +26,7 @@ class ReportState(TypedDict, total=False):
 
     case_two_id: str | None
 
+    comparison: bool
     research: dict[str, Any]
 
     report: dict[str, Any]
@@ -63,6 +64,7 @@ def research_node(state: ReportState):
 
     return {
 
+        "comparison": result.get("route") == "comparison",
         "research": result["result"],
 
         "citations": result["citations"]
@@ -178,6 +180,7 @@ def finalize_node(state: ReportState):
 
         "final_response": {
 
+            "comparison": state.get("comparison", False),
             "title": report["title"],
 
             "question": state["question"],

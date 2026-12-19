@@ -5,10 +5,6 @@ import { authenticate } from "../middlewares/auth.middleware.js";
 import validate from "../middlewares/validate.middleware.js";
 
 import {
-    uploadPDF
-} from "../middlewares/upload.middleware.js";
-
-import {
     askDocumentSchema
 } from "../validators/document.validator.js";
 
@@ -29,7 +25,6 @@ router.use(authenticate);
 
 router.post(
     "/upload",
-    uploadPDF,
     upload
 );
 

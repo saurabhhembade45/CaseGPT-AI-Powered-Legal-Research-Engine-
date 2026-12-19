@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getDocument } from "./document.service.js";
 import AppError from "../utils/AppError.js";
 
 
@@ -20,10 +21,11 @@ const requestAI = async (
 
             params,
 
+            headers: { "X-Internal-Key": process.env.INTERNAL_SERVICE_KEY },
             timeout: 120000
         });
 
-        if (!response.data?.success) {
+        if (!response.data?.success || response.data.data == null) {
 
             throw new AppError(
                 "Invalid AI service response",
@@ -109,21 +111,28 @@ export const findSimilarCases = (data) => {
 };
 
 
-export const summarizeDocument = (data) => {
+async function analyze(endpoint, data, userId) {
+    // Validated analysis bodies contain only library hashes or private UUIDs.
+    const privateIds = Object.values(data).filter(id => id.length === 36);
+    if (!privateIds.length) return requestAI("POST", endpoint, data);
+    if (!userId) throw new AppError("Authentication required", 401);
 
-    return requestAI(
-        "POST",
-        "summarize",
-        data
-    );
-};
+    async function checkAccess() {
+        await Promise.all(privateIds.map(async id => {
+            const document = await getDocument(id, userId);
+            if (document.status !== "READY") {
+                throw new AppError("Document is not ready", 409);
+            }
+        }));
+    }
 
+    await checkAccess();
+    const result = await requestAI("POST", endpoint, { ...data, user_id: userId });
+    // A PDF can be deleted while the model is generating a response.
+    await checkAccess();
+    return result;
+}
 
-export const compareCases = (data) => {
+export const summarizeDocument = (data, userId) => analyze("summarize", data, userId);
 
-    return requestAI(
-        "POST",
-        "compare",
-        data
-    );
-};
+export const compareCases = (data, userId) => analyze("compare", data, userId);

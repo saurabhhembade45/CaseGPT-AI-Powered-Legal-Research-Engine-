@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
 
+import { authenticate } from "./middlewares/auth.middleware.js";
+import { usage } from "./controllers/usage.controller.js";
+import searchRoutes from "./routes/search.routes.js";
 import aiRoutes from "./routes/ai.routes.js";
 import dbRoutes from "./routes/db.routes.js";
 
@@ -30,6 +33,8 @@ app.get("/api/health", (req, res) => {
 });
 
 
+app.get("/api/usage", authenticate, usage);
+app.use("/api/search", authenticate, searchRoutes);
 app.use("/api/ai", aiRoutes);
 app.use("/api/db", dbRoutes);
 app.use("/api/auth", authRoutes);

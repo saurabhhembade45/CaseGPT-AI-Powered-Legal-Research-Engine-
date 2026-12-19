@@ -1,5 +1,5 @@
 from app.services.document_service import (
-    get_document,
+    analysis_document,
     select_document_chunks
 )
 
@@ -15,14 +15,14 @@ from app.prompts.research_prompts import summary_prompt
 from app.schemas.legal import LegalSummary
 
 
-def summarize_document(document_id):
+def summarize_document(document_id, user_id=None):
 
-    document = get_document(document_id)
+    document = analysis_document(document_id, user_id)
 
     metadata = document["metadata"]
 
     chunks = select_document_chunks(
-        document_id,
+        document,
         max_chunks=12
     )
 

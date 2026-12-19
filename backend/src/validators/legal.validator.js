@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 
-const documentId = z.string().regex(
-    /^[a-f0-9]{64}$/,
-    "Invalid document ID"
-);
-
+// Library identifiers are SHA-256 hex strings. Private PDFs use database UUIDs.
+const documentId = z.union([
+    z.string().regex(/^[a-f0-9]{64}$/),
+    z.uuid().toLowerCase()
+], { error: "Invalid document ID" });
 
 const question = z.string()
     .trim()

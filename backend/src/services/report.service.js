@@ -121,7 +121,7 @@ export const createReport = async (
 
     }
 
-    return prisma.report.create({
+    const report = await prisma.report.create({
 
         data: {
 
@@ -142,6 +142,7 @@ export const createReport = async (
 
     });
 
+    return { report, comparison: result.comparison };
 };
 
 

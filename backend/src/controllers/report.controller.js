@@ -1,33 +1,19 @@
 import * as reportService from "../services/report.service.js";
 
 
-export const create = async (req, res, next) => {
+import { withComparison } from "./usage.controller.js";
+import { runMetered } from "../services/usage.service.js";
 
-    try {
-
-        const data = await reportService.createReport(
-            req.user.id,
-            req.body
-        );
-
-        res.status(201).json({
-
-            success: true,
-
-            message: "Research report generated",
-
-            data
-
-        });
-
-    } catch (error) {
-
-        next(error);
-
-    }
-
+export const create = async (req, res) => {
+    const features = withComparison("reports")(req.body);
+    const { data, usage } = await runMetered(req.user.id, features,
+        () => reportService.createReport(req.user.id, req.body),
+        result => result.comparison === false ? ["reports"] : features
+    );
+    res.status(201).json({
+        success: true, message: "Research report generated", data: data.report, usage
+    });
 };
-
 
 export const getAll = async (req, res, next) => {
 
